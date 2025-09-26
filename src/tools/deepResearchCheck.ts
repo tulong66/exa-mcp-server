@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { API_CONFIG } from "./config.js";
 import { DeepResearchCheckResponse, DeepResearchErrorResponse } from "../types.js";
 import { createRequestLogger } from "../utils/logger.js";
+import { createAxiosProxyConfig } from "../utils/proxyConfig.js";
 
 // Helper function to create a delay
 function delay(ms: number): Promise<void> {
@@ -28,6 +29,9 @@ export function registerDeepResearchCheckTool(server: McpServer, config?: { exaA
         logger.log("Waiting 5 seconds before checking status...");
         await delay(5000);
 
+        // Get proxy configuration
+        const proxyConfig = createAxiosProxyConfig(API_CONFIG.BASE_URL);
+
         // Create a fresh axios instance for each request
         const axiosInstance = axios.create({
           baseURL: API_CONFIG.BASE_URL,
@@ -35,7 +39,8 @@ export function registerDeepResearchCheckTool(server: McpServer, config?: { exaA
             'accept': 'application/json',
             'x-api-key': config?.exaApiKey || process.env.EXA_API_KEY || ''
           },
-          timeout: 25000
+          timeout: 25000,
+          ...proxyConfig
         });
 
         logger.log(`Checking status for task: ${taskId}`);

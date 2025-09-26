@@ -4,6 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { API_CONFIG } from "./config.js";
 import { ExaSearchRequest, ExaSearchResponse } from "../types.js";
 import { createRequestLogger } from "../utils/logger.js";
+import { createAxiosProxyConfig } from "../utils/proxyConfig.js";
 
 export function registerCompanyResearchTool(server: McpServer, config?: { exaApiKey?: string }): void {
   server.tool(
@@ -20,6 +21,9 @@ export function registerCompanyResearchTool(server: McpServer, config?: { exaApi
       logger.start(companyName);
       
       try {
+        // Get proxy configuration
+        const proxyConfig = createAxiosProxyConfig(API_CONFIG.BASE_URL);
+
         // Create a fresh axios instance for each request
         const axiosInstance = axios.create({
           baseURL: API_CONFIG.BASE_URL,
@@ -28,7 +32,8 @@ export function registerCompanyResearchTool(server: McpServer, config?: { exaApi
             'content-type': 'application/json',
             'x-api-key': config?.exaApiKey || process.env.EXA_API_KEY || ''
           },
-          timeout: 25000
+          timeout: 25000,
+          ...proxyConfig
         });
 
         const searchRequest: ExaSearchRequest = {
